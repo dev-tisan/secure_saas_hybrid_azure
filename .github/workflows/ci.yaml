@@ -1,0 +1,29 @@
+name: CI - Build & Security Scan
+
+on:
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-scan:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: |
+          docker build \
+            -t saas-app:${{ github.sha }} \
+            app/
+
+      - name: Scan image for vulnerabilities
+        uses: aquasecurity/trivy-action@v0.20.0
+        with:
+          image-ref: saas-app:${{ github.sha }}
+          severity: HIGH,CRITICAL
+          exit-code: 1

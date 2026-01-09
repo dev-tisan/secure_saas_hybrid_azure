@@ -1,0 +1,27 @@
+replicaCount: 2
+
+image:
+  repository: saasdevacr.azurecr.io/saas-app
+  tag: latest
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+
+env:
+  APP_ENV: cloud
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+ingress:
+  enabled: true
+  className: nginx
+  host: saas.example.com
+  annotations: {}

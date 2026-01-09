@@ -1,0 +1,24 @@
+replicaCount: 1
+
+image:
+  repository: saas-app
+  tag: onprem
+  pullPolicy: IfNotPresent
+
+service:
+  type: NodePort
+  port: 80
+
+env:
+  APP_ENV: onprem
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 300m
+    memory: 256Mi
+
+ingress:
+  enabled: false

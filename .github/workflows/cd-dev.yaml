@@ -1,0 +1,37 @@
+name: CD - Deploy to Dev (AKS)
+
+on:
+  push:
+    branches: [ main ]
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy-dev:
+    runs-on: ubuntu-latest
+    environment: dev
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Azure Login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Get AKS Credentials
+        run: |
+          az aks get-credentials \
+            --resource-group saas-dev-rg \
+            --name saas-dev-aks \
+            --admin
+
+      - name: Deploy to Dev
+        run: |
+          helm upgrade --install saas-app \
+            helm/saas-app \
+            --set image.tag=${{ github.sha }}
